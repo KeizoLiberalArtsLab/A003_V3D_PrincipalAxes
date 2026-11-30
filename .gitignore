@@ -1,0 +1,7 @@
+.DS_Store
+validation-local/
+*.log
+# Only the generated fictional sample may be distributed.
+*.h5
+*.hdf5
+!web-app/sample/demo.h5

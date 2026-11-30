@@ -1,0 +1,2 @@
+import {openBytes,listTrials,closeInput,processBytes} from './hdf5.js';
+self.onmessage=async({data})=>{try{if(data.type==='inspect'){let f;try{f=await openBytes(data.bytes);self.postMessage({type:'trials',trials:listTrials(f)});}finally{closeInput(f);}}else if(data.type==='process'){const result=await processBytes(data.bytes,data.names,data.filename,(done,total)=>self.postMessage({type:'progress',done,total}));self.postMessage({type:'complete',...result},[result.bytes.buffer]);}}catch(e){self.postMessage({type:'error',message:e?.message||String(e)});}};
