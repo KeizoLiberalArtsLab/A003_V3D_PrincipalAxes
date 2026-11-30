@@ -1,1 +1,8 @@
-{"name":"principal-inertia-web","private":true,"type":"module","scripts":{"test":"node tests/core.test.mjs && node tests/io.test.mjs"}}
+{
+  "name": "principal-inertia-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/core.test.mjs && node tests/io.test.mjs && node tests/file-save.test.mjs"
+  }
+}

@@ -1,4 +1,4 @@
-export const VERSION='1.1.2', MATLAB_VERSION='1.2.2';
+export const VERSION='1.2.0', MATLAB_VERSION='1.2.2';
 export const qualityNames=['Valid','StatusCode','InputAsymmetry','RelativeReconstructionError','OrthogonalityError','AxesDeterminant','RelativeGap12','RelativeGap23','NearDegenerate','StepAngle1_deg','StepAngle2_deg','StepAngle3_deg','LargeAxisStep','COGValid','DisplayValid'];
 const fail=m=>{throw Error(m);};
 export const validVector=v=>v.every(x=>Number.isFinite(x)&&x!==-999999&&x!==-99999);
