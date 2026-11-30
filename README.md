@@ -1,8 +1,10 @@
 # 慣性主軸解析ラボ Web版
 
-**ローカル確認用URL：[http://localhost:8803/](http://localhost:8803/)**
+**配布用URL：[慣性主軸解析ラボを開く](https://keizoliberalartslab.github.io/A003_V3D_PrincipalAxes/)**
 
-下記の手順でサーバーを起動したPCで利用できます。外部配布用の公開URLは作成していません。
+PC版Chrome・Edgeで利用してください。処理はブラウザ内で行い、入力HDF5をサーバーへ送信しません。
+
+ローカル確認用URL：[http://localhost:8803/](http://localhost:8803/)（下記の手順でサーバーを起動したPCのみ）。
 
 `run_principal_inertia_h5_v3.m`（MATLAB版1.2.2）を基準にした、Visual3D HDF5のブラウザ内解析アプリです。MATLABはWeb版の利用には不要です。元のMATLABファイルは変更しません。
 
@@ -98,3 +100,7 @@ HDF5読み書きは同梱のNIST h5wasm。ライセンス全文は `web-app/vend
 [ChromeのFile System Access API](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access) を利用します。アクセス非対応のブラウザでは案内を表示し、保存を行いません。入力・出力データは外部へ送信しません。
 
 一時フォルダを使う実ファイルI/Oのテストで、最大番号＋1、複数回保存、v999超え、既存ファイル保持、別内容の入力拒否を確認しています。ブラウザでは解析完了・保存ボタン・フォルダ選択の起動まで確認しました。OSのフォルダ許可から保存完了までの実機確認は未完了です。
+
+## 公開版の更新
+
+GitHub Actionsの `.github/workflows/pages.yml` が `web-app/` だけをGitHub Pagesへ公開します。mainへのWebアプリ変更のプッシュで更新します。実測データ・ローカル検証出力は公開しません。配布するHDF5は架空データの `web-app/sample/demo.h5` のみです。
