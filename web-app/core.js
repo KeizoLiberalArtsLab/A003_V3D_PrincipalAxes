@@ -1,4 +1,4 @@
-export const VERSION='1.0.0', MATLAB_VERSION='1.2.2';
+export const VERSION='1.1.2', MATLAB_VERSION='1.2.2';
 export const qualityNames=['Valid','StatusCode','InputAsymmetry','RelativeReconstructionError','OrthogonalityError','AxesDeterminant','RelativeGap12','RelativeGap23','NearDegenerate','StepAngle1_deg','StepAngle2_deg','StepAngle3_deg','LargeAxisStep','COGValid','DisplayValid'];
 const fail=m=>{throw Error(m);};
 export const validVector=v=>v.every(x=>Number.isFinite(x)&&x!==-999999&&x!==-99999);
@@ -38,4 +38,17 @@ export function analyze({tensor,cog,frames,time,momentum,angularCog},axisHalfLen
  let angular=null;
  if(momentum){const ac=angularCog||cog;if(momentum.length!==N*3||ac.length!==N*3)fail('角運動量・COGのフレーム数が不一致です。');const valid=new Uint8Array(N),cogValid=new Uint8Array(N),points=new Float64Array(N*3);let peak=0;for(let k=0;k<N;k++){const L=Array.from(momentum.subarray(k*3,k*3+3));if(validVector(L))peak=Math.max(peak,Math.hypot(...L));}for(let k=0;k<N;k++){const L=Array.from(momentum.subarray(k*3,k*3+3)),C=Array.from(ac.subarray(k*3,k*3+3));cogValid[k]=+validVector(C);for(let r=0;r<3;r++)points[k*3+r]=C[r]+(peak>0?L[r]/peak:0);valid[k]=+(cogValid[k]&&validVector(L)&&Array.from(points.subarray(k*3,k*3+3)).every(x=>Number.isFinite(Math.fround(x))));}angular={points,cog:new Float64Array(ac),valid,cogValid,peak};}
  const count=n=>quality[n].reduce((a,b)=>a+b,0);return{N,J,axes,C,endpoints,quality,angular,counts:[N,count('Valid'),count('DisplayValid'),count('NearDegenerate'),count('LargeAxisStep')]};
+}
+
+// Visual3D Compute_Planar_Angle: ANGM + COG + PA1_P, PROJECTION_PLANE=3D.
+// Work from the float32 XYZ actually stored in TARGET, including zero XYZ for
+// invalid targets. Keep a separate validity mask so those rows are not plotted
+// as measured angles. Degenerate vectors produce native-compatible zero.
+export function computePrecession(angm,cog,pa1){
+ if(angm.length!==cog.length||angm.length!==pa1.length||angm.length%5)throw Error('歳差角のターゲット長が不一致です。');
+ const N=angm.length/5,values=new Float64Array(N),valid=new Uint8Array(N);
+ for(let i=0;i<N;i++){const k=i*5,a=[0,1,2].map(j=>angm[k+j]-cog[k+j]),b=[0,1,2].map(j=>pa1[k+j]-cog[k+j]),na=Math.sqrt(a.reduce((s,x)=>s+x*x,0)),nb=Math.sqrt(b.reduce((s,x)=>s+x*x,0)),den=na*nb;
+  if(den>0&&Number.isFinite(den)){const dot=a.reduce((s,x,j)=>s+x*b[j],0);values[i]=Math.acos(Math.max(-1,Math.min(1,dot/den)))*180/Math.PI;valid[i]=+(angm[k+3]>=0&&cog[k+3]>=0&&pa1[k+3]>=0&&Number.isFinite(values[i]));}
+ }
+ return{values,valid};
 }
